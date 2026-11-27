@@ -32,6 +32,11 @@ jobs:
         with:
           gradle-version: '8.5'
 
+      - name: Configure AndroidX
+        run: |
+          touch open-jarvis/gradle.properties
+          echo "android.useAndroidX=true" >> open-jarvis/gradle.properties
+
       - name: Show build environment
         run: |
           java -version
@@ -41,7 +46,9 @@ jobs:
 
       - name: Build Open JARVIS debug APK
         working-directory: open-jarvis
-        run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../jarvis-build.log
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../jarvis-build.log
 
       - name: Upload build diagnostics
         if: always()
